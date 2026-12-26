@@ -15,6 +15,7 @@ function InnerApp() {
   const { user, signOut, authStatus } = useAuthenticator((context) => [context.user]);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const isSorted = authStatus === 'authenticated';
+  const [backdropPressStarted, setBackdropPressStarted] = useState(false);
 
   useEffect(() => {
     if (isSorted && showAuthModal) {
@@ -66,6 +67,29 @@ function InnerApp() {
         [data-amplify-authenticator] button[type="submit"] {
           color: #1A1816 !important;
           font-weight: 800 !important;
+        }
+        /* Force input text color and fix browser autofill */
+        [data-amplify-authenticator] input,
+        [data-amplify-authenticator] select,
+        [data-amplify-authenticator] textarea {
+          color: #F5F0E8 !important;
+          background-color: #161412 !important;
+          caret-color: #E5A93B !important;
+        }
+
+        [data-amplify-authenticator] input::placeholder {
+          color: #6E675F !important;
+          opacity: 1;
+        }
+
+        /* Override Chrome/Safari autofill white/yellow background & dark text */
+        [data-amplify-authenticator] input:-webkit-autofill,
+        [data-amplify-authenticator] input:-webkit-autofill:hover,
+        [data-amplify-authenticator] input:-webkit-autofill:focus,
+        [data-amplify-authenticator] input:-webkit-autofill:active {
+          -webkit-box-shadow: 0 0 0 30px #161412 inset !important;
+          -webkit-text-fill-color: #F5F0E8 !important;
+          transition: background-color 5000s ease-in-out 0s;
         }
 
         /* THE CLEAN AUTH BUTTON */
@@ -168,7 +192,16 @@ function InnerApp() {
       </main>
 
       {showAuthModal && (
-        <div style={modalOverlayStyle} onClick={() => setShowAuthModal(false)}>
+        <div style={modalOverlayStyle} onMouseDown={(e) => {
+          setBackdropPressStarted(e.target === e.currentTarget);
+        }}
+          onMouseUp={(e) => {
+            const shouldClose = backdropPressStarted && e.target === e.currentTarget;
+            setBackdropPressStarted(false);
+            if (shouldClose) {
+              setShowAuthModal(false);
+            }
+          }}>
           <div style={authModalContentStyle} onClick={(e) => e.stopPropagation()}>
             <button
               className="auth-close-btn"
