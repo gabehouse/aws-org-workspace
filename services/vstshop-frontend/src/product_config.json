@@ -1,1 +1,10 @@
-[{"id":"acid-saturator","imagePath":"product-media/acid-saturator-gui.png","name":"Acid Saturator","price":"$12.99","youtubeId":"dQw4w9WgXcQ"}]
+[
+    {
+        "id": "rvst",
+        "imagePath": "product-media/rvst-gui.png",
+        "name": "RVST",
+        "price": "$19.99",
+        "description": "Instant, mix-ready roots reggae and classic dub guitar tones with zero menu-diving. Plug in your DI guitar, stomp on curated pre-amp and post-amp pedals, and lock into authentic skanks, cocked-wah bubbles, and BPM-synced Space Echo throws in seconds.",
+        "youtubeId": "aFQ3-jnN87g"
+    }
+]
