@@ -10,7 +10,7 @@ function App() {
     </Authenticator.Provider>
   );
 }
-// innerapp
+
 function InnerApp() {
 
   const { user, signOut, authStatus } = useAuthenticator((context) => [context.user]);
