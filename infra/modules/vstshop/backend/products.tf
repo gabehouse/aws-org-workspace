@@ -1,12 +1,12 @@
 locals {
   vst_catalog = {
-    "acid-saturator" = {
-      name      = "Acid Saturator"
-      price     = 1299
-      s3_key    = "AcidSaturator.zip"
-      imagePath = "product-media/acid-saturator-gui.png"
-      # Swapping youtubeId for videoPath
-      videoPath = "product-media/acid-saturator-demo.webm"
+    "rvst" = {
+      name        = "RVST"
+      price_cents = 1999
+      s3_key      = "RVST.zip"
+      imagePath   = "product-media/rvst-gui.png"
+      youtubeId   = "aFQ3-jnN87g"
+      description = "Instant, mix-ready roots reggae and classic dub guitar tones with zero menu-diving. Plug in your DI guitar, stomp on curated pre-amp and post-amp pedals, and lock into authentic skanks, cocked-wah bubbles, and BPM-synced Space Echo throws in seconds."
     }
   }
 }
@@ -18,7 +18,7 @@ resource "stripe_product" "vst" {
 resource "stripe_price" "vst_price" {
   for_each    = stripe_product.vst
   product     = each.value.id
-  unit_amount = local.vst_catalog[each.key].price
+  unit_amount = local.vst_catalog[each.key].price_cents
   currency    = "usd"
 }
 
@@ -26,11 +26,12 @@ resource "local_file" "product_config" {
   filename = "${path.module}/../../../../services/vstshop-frontend/src/product_config.json"
   content = jsonencode([
     for k, v in local.vst_catalog : {
-      id        = k
-      name      = v.name
-      price     = format("$%.2f", v.price / 100)
-      imagePath = v.imagePath
-      videoPath = v.videoPath # Use this in your React <video> tag
+      id          = k
+      name        = v.name
+      price       = format("$%.2f", v.price_cents / 100)
+      imagePath   = v.imagePath
+      youtubeId   = v.youtubeId
+      description = v.description
     }
   ])
 }
