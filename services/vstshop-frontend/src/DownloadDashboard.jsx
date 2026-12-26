@@ -56,21 +56,21 @@ const ProductCard = ({ product, isOwned, isUserLoggedIn, isProcessing, onBuy, on
       {/* RIGHT: DETAILS SECTION */}
       <div style={detailsSectionStyle}>
         <div style={topMetaRowStyle}>
-          <button
+          {/* <button
             onClick={() => setShowChangelog(!showChangelog)}
             style={versionToggleBtnStyle}
           >
             {showChangelog ? "✕ Hide Log" : `⚙️ ${product.version || 'v1.0.4'}`}
-          </button>
+          </button> */}
 
-          <div style={badgeStyle(isOwned)}>
+          {/* <div style={badgeStyle(isOwned)}>
             {isOwned ? "LICENSED" : "PREMIUM"}
-          </div>
+          </div> */}
         </div>
 
         <h2 style={productNameStyle}>{product.name}</h2>
         <p style={descriptionStyle}>
-          Character-driven distortion designed to emulate the unstable, asymmetric growl of vintage hardware transistors. Transforms any source into a thick, snarling texture.
+          {product.description}
         </p>
 
         <div style={statsRowStyle}>
@@ -250,18 +250,16 @@ function DownloadDashboard({ isUserLoggedIn, onTriggerLogin }) {
               X
             </button>
 
-            {/* Replaced iframe with video tag */}
-            <video
-              width="100%"
-              height="100%"
-              controls
-              autoPlay
-              muted={false}
-              style={{ borderRadius: '8px', backgroundColor: '#000' }}
-            >
-              <source src={`/product-media/${activeVideoProduct.id}-demo.webm`} type="video/webm" />
-              Your browser does not support the video tag.
-            </video>
+            <div style={videoFrameWrapperStyle}>
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${activeVideoProduct.youtubeId || 'aFQ3-jnN87g'}?autoplay=1&rel=0`}
+                title={`${activeVideoProduct.name} demo`}
+                style={videoIframeStyle}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
+            </div>
           </div>
         </div>
       )}
@@ -298,8 +296,8 @@ if (typeof document !== 'undefined') {
   style.innerHTML = `
 /* --- 1. ANIMATIONS --- */
 @keyframes pulse {
-  0%, 100% { opacity: 0.3; }
-  50% { opacity: 0.6; }
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.65; }
 }
 
 @keyframes popIn {
@@ -311,216 +309,466 @@ if (typeof document !== 'undefined') {
 .image-section-container {
   position: relative;
   z-index: 1;
-  background: #0F172A;
+  background: #12100E;
   overflow: hidden;
-  display: flex; /* Ensures alignment stays centered */
+  display: flex;
   align-items: center;
   justify-content: center;
 }
 
-/* The "Dark Rack" - Base state */
 .image-section-container::before {
   content: '';
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(circle at center, #2d3a4f 0%, #0F172A 100%);
+  background-image: radial-gradient(circle at center, #2C2722 0%, #12100E 85%);
   opacity: 0;
   z-index: 0;
-
-  /* The Magic: This handles both the "Fade In" and "Fade Out" */
-  /* 0.6s to turn on, 0.8s to slowly fade back to black */
   transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* THE LIGHT UP: When hovering gear or button */
 .image-section-container:has(.vst-gui-image:hover)::before,
 .image-section-container:has(.watch-demo-btn:hover)::before {
   opacity: 1;
-  /* This creates the "Halo" that makes a black VST pop */
-  background-image: radial-gradient(circle at center, #334155 0%, #0F172A 100%);
-}
-
-/* Add a subtle reflection on the image itself */
-.vst-gui-image:hover,
-.image-section-container:has(.watch-demo-btn:hover) .vst-gui-image {
-  transform: scale(1.03);
-  /* This shadow acts as the "separation" from the new light background */
-  box-shadow: 0 40px 80px -15px rgba(0, 0, 0, 0.9);
 }
 
 /* --- 3. THE HARDWARE (VST IMAGE) --- */
 .vst-gui-image {
   position: relative;
   z-index: 2;
-  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s ease, border-color 0.4s ease;
 }
 
-/* Grow Image when itself or the button is hovered */
 .vst-gui-image:hover,
 .image-section-container:has(.watch-demo-btn:hover) .vst-gui-image {
-  transform: scale(1.03);
+  transform: scale(1.025);
+  border-color: rgba(229, 169, 59, 0.35) !important;
+  box-shadow: 0 35px 70px -15px rgba(0, 0, 0, 0.95), 0 0 24px rgba(229, 169, 59, 0.12) !important;
 }
 
 /* --- 4. THE INTERFACE (BUTTONS) --- */
 .watch-demo-btn {
   position: absolute;
   z-index: 3;
-  /* Ensure smooth transition for all properties */
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Unified Button Hover: Triggers via Image or direct touch */
 .vst-gui-image:hover ~ .watch-demo-btn,
 .watch-demo-btn:hover {
-  background-color: rgba(255, 255, 255, 0.2) !important;
-  transform: translateX(-50%) scale(1.05) !important;
-  box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+  background-color: rgba(229, 169, 59, 0.16) !important;
+  border-color: rgba(229, 169, 59, 0.5) !important;
+  color: #F6C86E !important;
+  transform: translateX(-50%) scale(1.04) !important;
+  box-shadow: 0 0 20px rgba(229, 169, 59, 0.15);
   backdrop-filter: blur(12px);
   opacity: 1 !important;
 }
 
-/* --- 5. UTILITY & OTHER HOVERS --- */
 button:active {
-  transform: scale(0.96) !important;
-  filter: brightness(0.8) !important;
+  transform: scale(0.97) !important;
+  filter: brightness(0.88) !important;
   transition: transform 0.05s ease;
 }
 
 .watch-demo-btn:active {
   transform: translateX(-50%) scale(0.96) !important;
 }
-/* 1. PURCHASE BUTTON: Dark, Deep, and Solid */
+
+/* 1. PURCHASE BUTTON: Warm Amber-Gold */
 .buy-btn {
-  background-color: #0F172A !important; /* Deep Navy/Black */
-  color: #FFFFFF !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.15);
-  transition: all 0.3s ease !important;
+  background-color: #E5A93B !important;
+  color: #1A1816 !important;
+  border: 1px solid #F0BE5E !important;
+  font-weight: 800 !important;
+  box-shadow: 0 4px 12px rgba(229, 169, 59, 0.2);
+  transition: all 0.25s ease !important;
 }
 
 .buy-btn:hover {
-  background-color: #1E293B !important; /* Subtle lighten */
-  transform: translateY(-1.5px);
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+  background-color: #F0B84D !important;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(229, 169, 59, 0.32);
 }
 
+/* 2. DOWNLOAD BUTTON: Outlined Amber-Gold */
 .download-btn {
   background-color: transparent !important;
-  color: #0F172A !important;
-  /* Start with a subtle 'unpressed' shadow */
-  box-shadow: inset 0 0 0 2px #0F172A !important;
+  color: #E5A93B !important;
+  box-shadow: inset 0 0 0 1.5px #E5A93B !important;
   border: none !important;
   font-weight: 800 !important;
   transition: all 0.2s ease !important;
   display: flex;
   align-items: center;
   justify-content: center;
-  /* NO TRANSFORM HERE - Keeps it from hitting the ceiling */
   transform: none !important;
 }
 
 .download-btn:hover {
-  /* Fill the button instead of moving it */
-  background-color: #0F172A !important;
-  color: #FFFFFF !important;
-  /* Add a very subtle outer glow to show 'Focus' without moving pixels */
-  box-shadow: inset 0 0 0 2px #0F172A, 0 4px 12px rgba(15, 23, 42, 0.15) !important;
+  background-color: #E5A93B !important;
+  color: #1A1816 !important;
+  box-shadow: inset 0 0 0 1.5px #E5A93B, 0 4px 14px rgba(229, 169, 59, 0.25) !important;
 }
 
 .download-btn:active {
-  /* Use brightness and a tiny scale-down to show the 'Click' */
-  /* Scale 0.98 is small enough that it won't trigger the clipping/squish */
   transform: scale(0.98) !important;
-  filter: brightness(0.8);
+  filter: brightness(0.9);
 }
-.close-modal-btn:hover { color: #fff !important; transform: scale(1.2); }
+
+.close-modal-btn:hover { color: #E5A93B !important; transform: scale(1.2); }
 .close-banner-btn:hover { opacity: 1 !important; }
   `;
   document.head.appendChild(style);
 }
 
+const modalOverlayStyle = {
+  position: 'fixed',
+  inset: 0,
+  backgroundColor: 'rgba(0, 0, 0, 0.82)',
+  backdropFilter: 'blur(6px)',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  zIndex: 1000,
+  padding: '20px',
+};
+
+const modalContentStyle = {
+  position: 'relative',
+  width: '100%',
+  maxWidth: '920px',
+  backgroundColor: '#1A1816',
+  border: '1px solid #3A342E',
+  borderRadius: '16px',
+  padding: '16px',
+  boxShadow: '0 30px 70px rgba(0, 0, 0, 0.85)',
+  animation: 'popIn 0.2s ease-out',
+};
+
+const videoFrameWrapperStyle = {
+  position: 'relative',
+  width: '100%',
+  aspectRatio: '16 / 9',
+  borderRadius: '10px',
+  overflow: 'hidden',
+  backgroundColor: '#000',
+};
+
+const videoIframeStyle = {
+  width: '100%',
+  height: '100%',
+  border: 0,
+  display: 'block',
+};
+
+const closeModalStyle = {
+  position: 'absolute',
+  top: '-14px',
+  right: '-14px',
+  width: '36px',
+  height: '36px',
+  borderRadius: '50%',
+  border: '1px solid #3A342E',
+  backgroundColor: '#221F1C',
+  color: '#F5F0E8',
+  fontWeight: 700,
+  cursor: 'pointer',
+  zIndex: 2,
+};
+
 const skeletonStyle = {
   width: '80%',
-  height: '70%',
-  backgroundColor: '#1E293B',
-  borderRadius: '12px',
+  height: '65%',
+  backgroundColor: '#26221E',
+  borderRadius: '10px',
   position: 'absolute',
   animation: 'pulse 1.5s infinite ease-in-out',
 };
 
-// ... (Keep all your existing style constants here) ...
 const closeBannerBtnStyle = {
   background: 'none',
   border: 'none',
-  color: '#92400E',
+  color: '#E5A93B',
   fontSize: '16px',
   cursor: 'pointer',
   padding: '0 10px',
   fontWeight: 'bold',
-  opacity: 0.6,
-  transition: 'opacity 0.2s'
+  opacity: 0.7,
+  transition: 'opacity 0.2s',
 };
 
-const successContentStyle = { backgroundColor: '#fff', padding: '40px', borderRadius: '24px', textAlign: 'center', maxWidth: '400px', width: '90%', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)', animation: 'popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)' };
-const successIconStyle = { width: '60px', height: '60px', backgroundColor: '#DCFCE7', color: '#166534', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '30px', margin: '0 auto 20px auto' };
-const containerStyle = { width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '30px', padding: '20px', boxSizing: 'border-box' };
-const loaderStyle = { textAlign: 'center', padding: '100px', color: '#64748B', fontWeight: '500' };
-const featuredCardStyle = { display: 'flex', flexDirection: 'row', backgroundColor: '#fff', width: '100%', maxWidth: '1100px', borderRadius: '24px', overflow: 'hidden', boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.1)', border: '1px solid #E2E8F0', flexWrap: 'wrap' };
-const imageSectionStyle = { flex: '1.4', position: 'relative', backgroundColor: '#0F172A', backgroundImage: 'radial-gradient(circle at center, #1E293B 0%, #0F172A 100%)', minHeight: '450px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px', boxSizing: 'border-box', overflow: 'hidden' };
-const guiImageStyle = {
-  maxWidth: '90%',
-  maxHeight: '90%',
-  objectFit: 'contain',
-  border: '1px solid rgba(255, 255, 255, 0.08)',
-  borderRadius: '4px',
-  boxShadow: '0 50px 100px -20px rgba(0,0,0,0.7)',
-  cursor: 'pointer', // Change from 'crosshair' to 'pointer'
-  transition: 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)' // ADD THIS LINE
-}; const watchDemoBtnStyle = { transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)', position: 'absolute', bottom: '25px', left: '50%', transform: 'translateX(-50%)', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'rgba(255, 255, 255, 0.08)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', color: '#fff', border: 'none', padding: '8px 18px', borderRadius: '30px', cursor: 'pointer', fontWeight: '600', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1px' };
-const detailsSectionStyle = { flex: '1', padding: '30px', display: 'flex', flexDirection: 'column', width: '100%', flexBasis: '350px', boxSizing: 'border-box' };
-const topMetaRowStyle = { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', width: '100%' };
-const productNameStyle = { fontSize: '32px', fontWeight: '800', margin: '0 0 15px 0', color: '#0F172A', letterSpacing: '-0.5px' };
-const descriptionStyle = { fontSize: '15px', color: '#475569', lineHeight: '1.6', marginBottom: '25px' };
-const statsRowStyle = { display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '25px' };
-const statBox = { fontSize: '12px', color: '#64748B', backgroundColor: '#F1F5F9', padding: '6px 12px', borderRadius: '8px', border: '1px solid #E2E8F0' };
-const badgeStyle = (owned) => ({ fontSize: '11px', fontWeight: '800', padding: '5px 12px', borderRadius: '20px', letterSpacing: '1px', backgroundColor: owned ? '#DCFCE7' : '#EFF6FF', color: owned ? '#166534' : '#2563EB', textTransform: 'uppercase' });
-const purchaseRowStyle = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 'auto', paddingTop: '25px', borderTop: '1px solid #F1F5F9', gap: '20px' };
-const priceInfoStyle = { display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 'fit-content' };
-const buttonWrapperStyle = { flex: '0 0 140px' };
-const priceLabelStyle = { fontSize: '11px', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px' };
-const priceValueStyle = { fontSize: '24px', fontWeight: '800', color: '#0F172A', lineHeight: '1' };
-const baseBtnStyle = { width: '100%', padding: '12px 16px', borderRadius: '8px', fontWeight: '600', fontSize: '13px', cursor: 'pointer', border: 'none', outline: 'none', transition: 'background-color 0.2s ease, opacity 0.2s ease', letterSpacing: '0.3px' };
-const downloadBtnStyle = { ...baseBtnStyle, backgroundColor: '#1E293B', color: '#fff' };
-const buyBtnStyle = { ...baseBtnStyle, backgroundColor: '#2563EB', color: '#fff' };
-const disabledBtnStyle = { ...baseBtnStyle, backgroundColor: '#F1F5F9', color: '#94A3B8', cursor: 'not-allowed' };
-const versionToggleBtnStyle = { backgroundColor: 'transparent', border: '1px solid #E2E8F0', color: '#64748B', fontSize: '11px', fontWeight: '700', padding: '5px 10px', borderRadius: '6px', cursor: 'pointer', textTransform: 'uppercase' };
-const inlineChangelogStyle = { flexBasis: '100%', backgroundColor: '#F8FAFC', padding: '30px 40px', borderTop: '1px solid #F1F5F9', boxSizing: 'border-box' };
-const changelogHeaderStyle = { fontSize: '12px', fontWeight: '800', color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '15px' };
-const changelogGridStyle = { display: 'flex', flexDirection: 'column', width: '100%', gap: '8px' };
-const changelogItemStyle = { display: 'flex', flexDirection: 'column', gap: '4px', padding: '12px 0', borderBottom: '1px solid #E2E8F0' };
-const modalOverlayStyle = { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.92)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 3000, padding: '40px' };
-const modalContentStyle = { width: '100%', maxWidth: '900px', aspectRatio: '16/9', backgroundColor: '#000', borderRadius: '16px', position: 'relative', overflow: 'visible', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)' };
-const closeModalStyle = { position: 'absolute', top: '-35px', right: '0', background: 'none', border: 'none', color: 'rgba(255, 255, 255, 0.5)', fontSize: '20px', cursor: 'pointer', zIndex: 3001 };
-const errorBannerStyle = { position: 'fixed', bottom: '30px', left: '50%', transform: 'translateX(-50%)', backgroundColor: '#FFF1F2', color: '#BE123C', padding: '12px 24px', borderRadius: '12px', border: '1px solid #FDA4AF', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)', display: 'flex', alignItems: 'center', zIndex: 2000, fontSize: '14px', fontWeight: '500' };
-const closeErrorBtnStyle = { background: 'none', border: 'none', color: '#BE123C', marginLeft: '15px', cursor: 'pointer', fontSize: '16px', fontWeight: 'bold' };
-const testModeBannerStyle = {
-  width: '100%',
-  backgroundColor: '#FEF3C7', // Soft amber
-  color: '#92400E',           // Deep amber text
-  padding: '8px 0',
+const successContentStyle = {
+  backgroundColor: '#221F1C',
+  border: '1px solid #38332D',
+  padding: '40px',
+  borderRadius: '24px',
   textAlign: 'center',
-  fontSize: '12px',
-  fontWeight: '500',
-  letterSpacing: '0.5px',
-  borderBottom: '1px solid #FDE68A',
-  position: 'sticky',
-  top: 0,
-  zIndex: 1000,
+  maxWidth: '400px',
+  width: '90%',
+  boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.7)',
+  animation: 'popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+};
 
+const successIconStyle = {
+  width: '60px',
+  height: '60px',
+  backgroundColor: 'rgba(229, 169, 59, 0.14)',
+  border: '1px solid rgba(229, 169, 59, 0.4)',
+  color: '#E5A93B',
+  borderRadius: '50%',
   display: 'flex',
-  flexDirection: 'row',
   alignItems: 'center',
   justifyContent: 'center',
-  gap: '10px'
+  fontSize: '28px',
+  margin: '0 auto 20px auto',
+};
+
+const containerStyle = {
+  width: '100%',
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  gap: '30px',
+  padding: '20px',
+  boxSizing: 'border-box',
+};
+
+const loaderStyle = {
+  textAlign: 'center',
+  padding: '100px',
+  color: '#A8A096',
+  fontWeight: '500',
+};
+
+const featuredCardStyle = {
+  display: 'flex',
+  flexDirection: 'column',
+  backgroundColor: '#221F1C',
+  width: '100%',
+  maxWidth: '950px',
+  borderRadius: '24px',
+  overflow: 'hidden',
+  boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.65)',
+  border: '1px solid #342F2A',
+};
+
+const imageSectionStyle = {
+  width: '100%',
+  position: 'relative',
+  backgroundColor: '#12100E',
+  backgroundImage: 'radial-gradient(circle at center, #231F1B 0%, #12100E 90%)',
+  minHeight: '340px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  padding: '45px 40px 75px 40px',
+  boxSizing: 'border-box',
+  overflow: 'hidden',
+  borderBottom: '1px solid #302B26',
+};
+
+const guiImageStyle = {
+  maxWidth: '92%',
+  maxHeight: '92%',
+  objectFit: 'contain',
+  border: '1px solid rgba(229, 169, 59, 0.16)', // Subtle amber rim separates #1A1816 chassis from #12100E well
+  borderRadius: '6px',
+  boxShadow: '0 30px 60px -15px rgba(0, 0, 0, 0.9)',
+  cursor: 'pointer',
+  transition: 'transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s ease, border-color 0.4s ease',
+};
+
+const watchDemoBtnStyle = {
+  transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+  position: 'absolute',
+  bottom: '22px',
+  left: '50%',
+  transform: 'translateX(-50%)',
+  whiteSpace: 'nowrap',
+  display: 'flex',
+  alignItems: 'center',
+  gap: '8px',
+  backgroundColor: 'rgba(26, 24, 22, 0.85)',
+  backdropFilter: 'blur(10px)',
+  WebkitBackdropFilter: 'blur(10px)',
+  color: '#E5A93B',
+  border: '1px solid rgba(229, 169, 59, 0.28)',
+  padding: '8px 18px',
+  borderRadius: '30px',
+  cursor: 'pointer',
+  fontWeight: '700',
+  fontSize: '11px',
+  textTransform: 'uppercase',
+  letterSpacing: '1px',
+};
+
+const detailsSectionStyle = {
+  width: '100%',
+  padding: '32px 40px',
+  display: 'flex',
+  flexDirection: 'column',
+  boxSizing: 'border-box',
+};
+
+const topMetaRowStyle = {
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  marginBottom: '12px',
+  width: '100%',
+};
+
+const productNameStyle = {
+  fontSize: '32px',
+  fontWeight: '800',
+  margin: '0 0 12px 0',
+  color: '#F5F0E8',
+  letterSpacing: '-0.5px',
+};
+
+const descriptionStyle = {
+  fontSize: '15px',
+  color: '#A8A096',
+  lineHeight: '1.6',
+  marginBottom: '24px',
+};
+
+const statsRowStyle = {
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: '8px',
+  marginBottom: '24px',
+};
+
+const statBox = {
+  fontSize: '12px',
+  color: '#C7BFB4',
+  backgroundColor: '#2B2723',
+  padding: '6px 12px',
+  borderRadius: '8px',
+  border: '1px solid #3A342E',
+};
+
+const badgeStyle = (owned) => ({
+  fontSize: '11px',
+  fontWeight: '800',
+  padding: '5px 12px',
+  borderRadius: '20px',
+  letterSpacing: '1px',
+  backgroundColor: owned ? 'rgba(229, 169, 59, 0.16)' : '#2B2723',
+  color: owned ? '#E5A93B' : '#A8A096',
+  border: owned ? '1px solid rgba(229, 169, 59, 0.35)' : '1px solid #3A342E',
+  textTransform: 'uppercase',
+});
+
+const purchaseRowStyle = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  marginTop: 'auto',
+  paddingTop: '24px',
+  borderTop: '1px solid #302B26',
+  gap: '20px',
+};
+
+const priceInfoStyle = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '4px',
+  minWidth: 'fit-content',
+};
+
+const buttonWrapperStyle = {
+  flex: '0 0 150px',
+};
+
+const priceLabelStyle = {
+  fontSize: '11px',
+  color: '#8C847A',
+  fontWeight: '700',
+  textTransform: 'uppercase',
+  letterSpacing: '0.8px',
+};
+
+const priceValueStyle = {
+  fontSize: '24px',
+  fontWeight: '800',
+  color: '#E5A93B',
+  lineHeight: '1',
+};
+
+const baseBtnStyle = {
+  width: '100%',
+  padding: '12px 16px',
+  borderRadius: '8px',
+  fontWeight: '700',
+  fontSize: '13px',
+  cursor: 'pointer',
+  border: 'none',
+  outline: 'none',
+  transition: 'background-color 0.2s ease, opacity 0.2s ease',
+  letterSpacing: '0.4px',
+};
+
+const downloadBtnStyle = {
+  ...baseBtnStyle,
+  backgroundColor: 'transparent',
+  color: '#E5A93B',
+};
+
+const buyBtnStyle = {
+  ...baseBtnStyle,
+  backgroundColor: '#E5A93B',
+  color: '#1A1816',
+};
+
+const disabledBtnStyle = {
+  ...baseBtnStyle,
+  backgroundColor: '#2B2723',
+  color: '#6E675F',
+  cursor: 'not-allowed',
+};
+
+const versionToggleBtnStyle = {
+  backgroundColor: 'transparent',
+  border: '1px solid #3A342E',
+  color: '#A8A096',
+  fontSize: '11px',
+  fontWeight: '700',
+  padding: '5px 10px',
+  borderRadius: '6px',
+  cursor: 'pointer',
+  textTransform: 'uppercase',
+};
+
+const inlineChangelogStyle = {
+  flexBasis: '100%',
+  backgroundColor: '#1A1816',
+  padding: '30px 40px',
+  borderTop: '1px solid #302B26',
+  boxSizing: 'border-box',
+};
+
+const changelogHeaderStyle = {
+  fontSize: '12px',
+  fontWeight: '800',
+  color: '#E5A93B',
+  textTransform: 'uppercase',
+  letterSpacing: '1px',
+  marginBottom: '15px',
+};
+
+const changelogGridStyle = {
+  display: 'flex',
+  flexDirection: 'column',
+  width: '100%',
+  gap: '8px',
+};
+
+const changelogItemStyle = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '4px',
+  padding: '12px 0',
+  borderBottom: '1px solid #2B2723',
 };
 export default DownloadDashboard;
