@@ -12,7 +12,6 @@ function App() {
 }
 
 function InnerApp() {
-
   const { user, signOut, authStatus } = useAuthenticator((context) => [context.user]);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const isSorted = authStatus === 'authenticated';
